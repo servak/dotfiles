@@ -1,6 +1,10 @@
 ##################################################
 # Linux用の設定ファイル
 ##################################################
+# ~/.local/bin（claude、mise、agy など）。mise の activate より前に PATH に入れておく
+typeset -U path
+path=("$HOME/.local/bin" $path)
+
 alias gls="ls --color"
 alias ls="ls -F --color=auto"
 
