@@ -2,6 +2,7 @@
 # Linux用の設定ファイル
 ##################################################
 alias gls="ls --color"
+alias ls="ls -F --color=auto"
 
 # 色設定
 if [ -f ~/.dir_colors ]; then
