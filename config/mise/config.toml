@@ -1,4 +1,5 @@
 [tools]
+ghq = "latest"
 go = "latest"
 node = "lts"
 golangci-lint = "latest"

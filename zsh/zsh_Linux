@@ -17,3 +17,6 @@ if [ ! -r "$HOME/.ssh/auth_sock" ] ; then
     fi
 fi
 export SSH_AUTH_SOCK=$HOME/.ssh/auth_sock
+
+# mise（zsh_Darwin と同じく activate する。未インストールのマシンでは何もしない）
+command -v mise >/dev/null && eval "$(mise activate zsh)"
