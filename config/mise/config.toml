@@ -3,6 +3,7 @@ ghq = "latest"
 go = "latest"
 node = "lts"
 golangci-lint = "latest"
+uv = "latest"
 
 [settings]
 idiomatic_version_file_enable_tools = ["python"]
