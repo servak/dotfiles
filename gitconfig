@@ -19,7 +19,22 @@
 	rv = remote --verbose
 	graph = log --graph --date=short --decorate=short --pretty=format:'%C(red)%h %C(reset)-%C(yellow)%d %Creset%s %Cgreen(%cr) %C(bold blue)<%an>%Creset'
 	graphall = log --graph --all --abbrev-commit --date=relative --pretty=format:'%C(red)%h %C(reset)-%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset'
-	delete-merged-branch = !git branch --merged | grep -v master | grep -v '*' | xargs -I % git branch -d %
+	# HEAD にマージ済みのブランチを削除する。linked worktree で checkout 中なら worktree ごと消す
+	# 未コミットの変更がある worktree や main worktree で checkout 中のブランチはスキップする
+	delete-merged-branch = "!f() { \
+		cur=$(git symbolic-ref --quiet --short HEAD); \
+		main_wt=$(git worktree list --porcelain | sed -n '1s/^worktree //p'); \
+		git for-each-ref --merged=HEAD --format='%(refname:short) %(worktreepath)' refs/heads | \
+		while read -r branch wt; do \
+			case $branch in main|master|develop|\"$cur\") continue;; esac; \
+			if [ -n \"$wt\" ]; then \
+				if [ \"$wt\" = \"$main_wt\" ]; then echo \"skip: $branch (checked out in main worktree)\"; continue; fi; \
+				git worktree remove \"$wt\" || { echo \"skip: $branch (worktree has changes: $wt)\"; continue; }; \
+			fi; \
+			git branch -d \"$branch\"; \
+		done; \
+		git worktree prune; \
+	}; f"
 [merge]
 	tool = vimdiff
 # 差分は delta で表示する。delta がない環境（Linux サーバーなど）では diff-highlight に戻す
